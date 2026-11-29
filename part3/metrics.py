@@ -74,16 +74,15 @@ def plot_results(results: pd.DataFrame, fig_dir: Path) -> None:
 
     results = results.sort_values(LAMBDA_COL, ascending=False)
     lam = results[LAMBDA_COL]
+
     ndcg = _find(results, "NDCG@")
-
-
 
     # 2) Accuracy vs beyond-accuracy trade-off curves, each point labelled with its lambda.
     tradeoffs = [
         ("Intra-list diversity", "Diversity vs accuracy"),
-        ("Catalogue coverage", "Coverage vs accuracy"),
-        ("Calibration error", "Calibration error vs accuracy"),
-        ("Gini", "Gini vs accuracy"),
+        #("Catalogue coverage", "Coverage vs accuracy"),
+        #("Calibration error", "Calibration error vs accuracy"),
+        #("Gini", "Gini vs accuracy"),
     ]
     fig, axes = plt.subplots(1, len(tradeoffs), figsize=(18, 4.5))
     for ax, (col, title) in zip(axes, tradeoffs):
