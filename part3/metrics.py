@@ -76,24 +76,23 @@ def plot_results(results: pd.DataFrame, fig_dir: Path) -> None:
     lam = results[LAMBDA_COL]
     ndcg = _find(results, "NDCG@")
 
-
-
-    # 2) Accuracy vs beyond-accuracy trade-off curves, each point labelled with its lambda.
+    # Accuracy vs beyond-accuracy trade-off curves, each point labelled with its lambda
+    # Gini is left out because it stays at 0.974-0.975 for every lambda (see the results table)
     tradeoffs = [
-        ("Intra-list diversity", "Diversity vs accuracy"),
-        ("Catalogue coverage", "Coverage vs accuracy"),
-        ("Calibration error", "Calibration error vs accuracy"),
-        ("Gini", "Gini vs accuracy"),
+        ("Intra-list diversity", "(a) Diversity vs accuracy"),
+        ("Calibration error", "(b) Calibration error vs accuracy"),
+        ("Catalogue coverage", "(c) Coverage vs accuracy"),
     ]
-    fig, axes = plt.subplots(1, len(tradeoffs), figsize=(18, 4.5))
+    fig, axes = plt.subplots(1, len(tradeoffs), figsize=(12, 3.4))
     for ax, (col, title) in zip(axes, tradeoffs):
-        ax.plot(results[ndcg], results[col], marker="o", linewidth=1.5)
-        for x, y, l in zip(results[ndcg], results[col], lam):
+        ax.plot(results[col], results[ndcg], marker="o", linewidth=1.5)
+        for i, (x, y, l) in enumerate(zip(results[col], results[ndcg], lam)):
+            # labels alternate above and below so neighbouring points do not overlap
             ax.annotate(f"λ={l:g}", (x, y), textcoords="offset points",
-                        xytext=(5, 5), fontsize=8)
-        ax.set_xlabel(ndcg)
-        ax.set_ylabel(col)
-        ax.set_title(title)
+                        xytext=(4, 5 if i % 2 == 0 else -13), fontsize=9)
+        ax.set_xlabel(col, fontsize=11)
+        ax.set_ylabel(ndcg, fontsize=11)
+        ax.set_title(title, fontsize=11)
         ax.grid(alpha=0.3)
     fig.tight_layout()
     fig.savefig(fig_dir / "accuracy_tradeoffs.png", dpi=200)
