@@ -58,4 +58,65 @@ Part 2 uses the same temporal split, evaluation metrics, and random seed (123) a
 
 Results are saved in `results/part2/`, including tuning results, per-user evaluations, bootstrap comparisons, sparsity experiments, and final test results.
 
+
+## Part 3 – Diversity and Popularity Bias (Track A)
+
+Part 3 investigates whether recommendation diversity can be improved without substantially reducing ranking accuracy.
+
+We use ItemKNN (cosine similarity, k=500), the best-performing model on the Part 2 validation set, as our base recommender. Maximal Marginal Relevance (MMR) reranks the top 100 unseen candidate movies into a final top-10 recommendation list.
+
+### Method
+
+- **Genre representation:** Each movie is represented by a binary vector covering the 18 MovieLens genres.
+- **Genre distance:** Jaccard distance measures dissimilarity between the genre vectors.
+- **Reranking:** MMR balances the original ItemKNN relevance scores against similarity to already selected movies.
+- **Lambda sweep:** We evaluate λ = 1.0, 0.9, 0.7, 0.5 and 0.3 on the validation set.
+- **Model selection:** λ = 0.7 is selected using validation results only.
+- **Final evaluation:** The selected MMR setting is compared against the ItemKNN baseline on the held-out test set.
+
+We evaluate ranking accuracy (Precision@10, Recall@10 and NDCG@10), intra-list diversity, catalogue coverage, exposure Gini and genre calibration error.
+
+### Running Part 3
+
+For the following commands, place `ratings.dat` and `movies.dat` in the `data/` directory.
+
+Run the experiments from the repository root:
+
+```bash
+python -m part3.run_experiments
+python -m part3.evaluate_test
+```
+
+The first command runs the validation experiments for the different lambda values. The second evaluates the selected setting (λ = 0.7) and the baseline on the held-out test set.
+
+### Results
+
+The final test results are:
+
+| Metric | Baseline (λ = 1.0) | MMR (λ = 0.7) |
+|---|---:|---:|
+| Precision@10 | 0.1830 | 0.1835 |
+| Recall@10 | 0.0740 | 0.0745 |
+| NDCG@10 | 0.2079 | 0.2078 |
+| Intra-list diversity | 0.7769 | 0.8443 |
+| Catalogue coverage | 8.94% | 9.09% |
+| Exposure Gini | 0.9750 | 0.9751 |
+| Calibration error | 0.9136 | 0.7184 |
+
+MMR improves genre diversity by approximately 8.7% on the test set while maintaining nearly the same average ranking accuracy. Calibration error also decreases substantially.
+
+However, catalogue coverage and exposure Gini remain almost unchanged. This suggests that increasing genre diversity alone does not resolve popularity bias.
+
+### Implementation and outputs
+
+- `part3/genre_features.py`: Genre-vector construction and Jaccard distance.
+- `part3/mmr.py`: MMR reranking implementation.
+- `part3/metrics.py`: Beyond-accuracy metrics and visualizations.
+- `part3/run_experiments.py`: Validation experiments and lambda sweep.
+- `part3/evaluate_test.py`: Final held-out test evaluation.
+- `results/part3/`: Validation and test results, including per-user recommendations.
+- `figures/part3/`: Accuracy–diversity trade-off plots.
+
+All experiments use the same temporal data split as the earlier project parts. The detailed analysis, limitations and subgroup comparisons are discussed in the final report.
+
 Tests: `python -m pytest -v`
